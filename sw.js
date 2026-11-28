@@ -1,4 +1,4 @@
-const cacheName = 'hs-museum-public-42c36bac5ecc';
+const cacheName = 'hs-museum-public-retro-v12';
 const files = ['./', './index.html', './manifest.json', './icon.png', './icon-192.png'];
 self.addEventListener('install', event => {
  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

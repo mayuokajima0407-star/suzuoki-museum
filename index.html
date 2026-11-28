@@ -369,9 +369,15 @@ function displayPhoto() {
  if (src) $('photo').src=src;
  else $('photo').removeAttribute('src');
 }
+function cleanTrackName(value) {
+ let name=String(value || '');
+ try { name=decodeURIComponent(name); } catch {}
+ if (/beyond[ _]+the[ _]+gun[ _]+sight/i.test(name)) return 'Beyond The Gun Sight';
+ return name;
+}
 function syncPlayer() {
  const t=media.tracks[idx];
- $('track').textContent=t?.name || '音楽未登録';
+ $('track').textContent=cleanTrackName(t?.name) || '音楽未登録';
  $('album').textContent=t?.album || '';
  if (jacketUrl) URL.revokeObjectURL(jacketUrl);
  jacketUrl=t?.jacket instanceof Blob ? URL.createObjectURL(t.jacket) : '';
@@ -379,7 +385,7 @@ function syncPlayer() {
  if(jacketUrl) $('jacket').src=jacketUrl;
  else $('jacket').removeAttribute('src');
  $('tracks').replaceChildren();
- media.tracks.forEach((track,i)=>$('tracks').append(option(String(i),track.name)));
+ media.tracks.forEach((track,i)=>$('tracks').append(option(String(i),cleanTrackName(track.name))));
  if(t) $('tracks').value=String(idx);
  for (const id of ['trackEdit','removeMusic','next','tracks']) $(id).disabled=!t;
 }
@@ -444,7 +450,7 @@ for(const id of ['repeat','shuffle','volume']) $(id).oninput=()=>{
 };
 $('songs').onchange=async()=>{
  const added=Array.from($('songs').files,f=>{
-  const name=f.name.replace(/\.[^.]+$/,'');
+  const name=cleanTrackName(f.name.replace(/\.[^.]+$/,''));
   const beyond=/beyond[ _]+the[ _]+gun[ _]+sight/i.test(name);
   return {id:trackId(),name:beyond?'Beyond The Gun Sight':name,album:beyond?album:'',file:f};
  });
@@ -465,7 +471,7 @@ $('trackEdit').onclick=()=>{
  const t=media.tracks[idx];
  if(!t)return;
  $('trackForm').dataset.id=t.id;
- $('trackName').value=t.name;
+ $('trackName').value=cleanTrackName(t.name);
  $('trackAlbum').value=t.album || '';
  $('artFile').value='';
  $('removeArt').checked=false;
