@@ -10,20 +10,22 @@ dialog::backdrop{background:#151e2d99}dialog label{display:flex;align-items:flex
 #roomTitle{scroll-margin-top:12px}#save,#hits,#offlineNote{min-height:1em}#backup{margin:24px 0}audio{display:block}button,summary{touch-action:manipulation}
 @media(max-width:420px){h1{font-size:25px}header{padding-inline:12px}#rooms button{padding-inline:8px}main{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){#disc.spin{animation:none}}
+
+#music{background:radial-gradient(ellipse at top,#35465c,#17212f);border:1px solid #bca06d;box-shadow:0 5px 15px #17212f22}#deck{position:relative;width:min(100%,340px);aspect-ratio:1.55;margin:18px auto;background:repeating-linear-gradient(3deg,#63432e 0px,#79543a 3px,#69462f 7px);border:2px solid #b99b65;border-radius:9px;box-shadow:inset 0 0 0 8px #513725,0 5px 12px #0005;overflow:hidden}#deck:before{content:'';position:absolute;inset:12px;background:#292724;border:1px solid #b99b65;border-radius:4px}#disc{position:absolute;left:7%;top:8%;width:53%;height:auto;aspect-ratio:1;margin:0;border:3px solid #8f8a7d;box-sizing:border-box;background:repeating-radial-gradient(circle,#111 0 2px,#333 3px 4px);box-shadow:0 3px 6px #0008}#disc span{width:32%;height:32%;font-size:12px}#jacket{width:100%;height:100%}#arm{position:absolute;right:12%;top:15%;width:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#35332e 0 35%,#c9b17e 38% 65%,#716044 68%);z-index:2}#arm:after{content:'';position:absolute;width:7px;height:260%;top:50%;left:45%;background:linear-gradient(90deg,#806b45,#ead6a5,#9c8052);border-radius:6px;transform-origin:top;transform:rotate(24deg);transition:transform .4s}#deck:has(.spin) #arm:after{transform:rotate(43deg)}#deckMark{position:absolute;right:8%;bottom:12%;font-size:9px;letter-spacing:.2em;color:#d9c59d}#music audio{display:none}#transport{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}#transport button{background:transparent;color:#e6c994;border:1px solid #9d865e;border-radius:50%;width:48px;height:48px;padding:0;font-size:20px}#transport #togglePlay{background:#c4a574;color:#192332;width:58px;height:58px}#seek{width:100%;padding:0;accent-color:#c4a574}#times{display:flex;justify-content:space-between;font:12px sans-serif;color:#d3b77f}#musicSettings{margin-top:15px;border-top:1px solid #78694e}#musicSettings summary{color:#e6c994}#musicSettings label{color:#f4e5c5}#musicNote:empty{display:none}#track{overflow-wrap:anywhere}
 </style></head><body>
 <header>
 <img id="photo" alt="鈴置洋孝" hidden>
 <div>HIROTAKA SUZUOKI MUSEUM</div><h1>鈴置洋孝作品集</h1>
 <p>1950 — 2006　｜　声とともに、思い出を集める。</p>
-<label>入口の写真 <input id="pic" type="file" accept="image/*" style="width:180px"></label>
+<label hidden>入口の写真 <input id="pic" type="file" accept="image/*" style="width:180px"></label>
 </header>
 <main>
 <section id="music" aria-label="音楽プレイヤー">
 <small style="color:#d3b77f">音楽館 · MUSIC GALLERY</small>
-<div id="disc" aria-hidden="true"><span>HS<img id="jacket" alt="" hidden></span></div>
+<div id="deck" aria-hidden="true"><div id="disc"><span>HS<img id="jacket" alt="" hidden></span></div><div id="arm"></div><div id="deckMark">STEREO</div></div>
 <div id="track"></div><div id="album"></div>
 <audio id="audio" controls playsinline preload="none"></audio>
-<fieldset id="mediaControls" disabled>
+<input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置" disabled><div id="times"><span id="elapsed">00:00</span><span id="duration">--:--</span></div><div id="transport"><button id="previous" aria-label="前の曲">Ⅰ◀</button><button id="togglePlay" aria-label="再生">▶</button><button id="forward" aria-label="次の曲">▶Ⅰ</button></div><details id="musicSettings"><summary>⚙ 音楽館の設定</summary><fieldset id="mediaControls" disabled>
 <p><label>音楽を追加 <input id="songs" type="file" accept="audio/*,.flac,.m4a" multiple style="width:180px"></label></p>
 <select id="tracks" aria-label="曲を選択"></select>
 <div><button id="next">次の曲</button><button id="trackEdit">曲名・ジャケット</button><button id="removeMusic">選択曲を削除</button></div>
@@ -33,7 +35,7 @@ dialog::backdrop{background:#151e2d99}dialog label{display:flex;align-items:flex
 <label>音量 <input type="range" id="volume" min="0" max="1" step=".01" value="1"></label>
 </div>
 </fieldset>
-<p><small style="color:#d3b77f">iPhoneでは本体の音量ボタンで調整できます。</small></p>
+<p><small style="color:#d3b77f">iPhoneでは本体の音量ボタンで調整できます。</small></p></details>
 <p id="musicNote" role="status"></p>
 </section>
 <nav aria-label="展示室"><h2>展示室</h2><div id="rooms"></div><button id="allRooms">全展示を見る</button></nav>
@@ -362,7 +364,7 @@ function persistMedia(next=media) { return transaction('readwrite',os=>os.put(ne
 function displayPhoto() {
  if(photoUrl) URL.revokeObjectURL(photoUrl);
  photoUrl=media.photo instanceof Blob ? URL.createObjectURL(media.photo) : '';
- const src=photoUrl || media.photo || privateMedia.photo || '';
+ const src=photoUrl || media.photo || privateMedia.photo || (location.protocol.startsWith('http') ? './icon.png' : '');
  $('photo').hidden=!src;
  if (src) $('photo').src=src;
  else $('photo').removeAttribute('src');
@@ -566,4 +568,6 @@ if(legacy && !current)save();
 if('serviceWorker' in navigator && ['https:','http:'].includes(location.protocol) && !privateMedia.audio) {
  navigator.serviceWorker.register('./sw.js').catch(()=>{$('offlineNote').textContent='オフライン用の準備ができませんでした。';});
 }
+</script><script>
+(()=>{const a=document.getElementById('audio'), b=document.getElementById('togglePlay'), seek=document.getElementById('seek');const fmt=t=>Number.isFinite(t)?String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0'):'--:--';function sync(){b.textContent=a.paused?'▶':'Ⅱ';b.setAttribute('aria-label',a.paused?'再生':'一時停止');seek.disabled=!(a.duration>0&&Number.isFinite(a.duration));seek.value=seek.disabled?0:1000*a.currentTime/a.duration;document.getElementById('elapsed').textContent=fmt(a.currentTime);document.getElementById('duration').textContent=fmt(a.duration);}for(const e of ['play','pause','ended','timeupdate','loadedmetadata','durationchange','emptied'])a.addEventListener(e,sync);b.onclick=()=>{if(!a.getAttribute('src')){document.getElementById('musicSettings').open=true;return;}if(a.paused)a.play().catch(()=>{document.getElementById('musicNote').textContent='再生できませんでした。音楽ファイルを確認してください。';});else a.pause();};seek.oninput=()=>{if(!seek.disabled)a.currentTime=Number(seek.value)*a.duration/1000;};document.getElementById('previous').onclick=()=>{if(media.tracks.length){idx=(idx-1+media.tracks.length)%media.tracks.length;playTrack(!a.paused);}};document.getElementById('forward').onclick=()=>document.getElementById('next').click();sync();})();
 </script></body></html>
